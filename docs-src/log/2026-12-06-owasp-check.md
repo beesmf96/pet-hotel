@@ -2,7 +2,7 @@
 title: First OWASP check
 description: The whole codebase checked against the OWASP Top 10:2025 and the LLM Top 10 2026; 13 findings fixed test first, including 54 dependency advisories that had turned CI red.
 date: 2026-12-06
-pr: ~
+pr: 93
 plan: ~
 ---
 
