@@ -15,7 +15,7 @@ class HotelSearchController extends Controller
     public function index(Request $request): Response
     {
         $query = PetHotel::query()
-            ->where('is_active', true)
+            ->active()
             ->with(['facilities'])
             ->withAvg('reviews', 'rating')
             ->addSelect([

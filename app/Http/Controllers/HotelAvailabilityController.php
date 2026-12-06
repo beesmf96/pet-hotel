@@ -16,7 +16,7 @@ class HotelAvailabilityController extends Controller
             'month' => ['nullable', 'date_format:Y-m'],
         ]);
 
-        $hotel = PetHotel::where('slug', $slug)->firstOrFail();
+        $hotel = PetHotel::active()->where('slug', $slug)->firstOrFail();
 
         $month = $request->input('month', now()->format('Y-m'));
         $start = Carbon::parse($month.'-01')->startOfMonth();

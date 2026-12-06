@@ -18,7 +18,7 @@ class LandingController extends Controller
                     ->whereColumn('hotel_id', 'pet_hotels.id')
                     ->limit(1),
             ])
-            ->where('is_active', true)
+            ->active()
             ->orderByDesc('reviews_avg_rating')
             ->orderByDesc('created_at')
             ->limit(4)
