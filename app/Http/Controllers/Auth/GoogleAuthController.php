@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
@@ -49,6 +50,8 @@ class GoogleAuthController extends Controller
                 // their session working. A reset proves the inbox, and the new
                 // password signs out every other session (AuthenticateSession).
                 if (! $user->hasVerifiedEmail()) {
+                    Log::warning('auth.google_link_refused', ['user_id' => $user->id, 'ip' => $request->ip()]);
+
                     return redirect()->route('login')->with(
                         'status',
                         'That email has an account that was never confirmed. Use "Forgot password" to get a link by email, then sign in with Google.'
@@ -56,6 +59,8 @@ class GoogleAuthController extends Controller
                 }
 
                 $user->update(['google_id' => $googleUser->getId()]);
+
+                Log::notice('auth.google_linked', ['user_id' => $user->id, 'ip' => $request->ip()]);
             } else {
                 $user = User::forceCreate([
                     'name' => $googleUser->getName(),
