@@ -6,6 +6,7 @@ use App\Enums\PetType;
 use App\Filament\HotelOwner\Resources\BookingResource;
 use App\Models\Booking;
 use App\Support\Dates;
+use App\Support\MailText;
 use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as PanelNotification;
@@ -40,13 +41,13 @@ abstract class OwnerBookingNotification extends Notification
             ->subject($this->heading().' — '.$booking->hotel->name)
             ->greeting('Hi '.$notifiable->name.',')
             ->line($this->intro())
-            ->line('Guest: '.$booking->user->name)
-            ->line('Pet: '.$this->petDescription())
+            ->line('Guest: '.MailText::plain($booking->user->name))
+            ->line('Pet: '.MailText::plain($this->petDescription()))
             ->line('Stay: '.$this->stayDescription())
             ->line('Total: '.Money::format($booking->total_price));
 
         if ($booking->notes) {
-            $mail->line('Notes: '.$booking->notes);
+            $mail->line('Notes: '.MailText::plain($booking->notes));
         }
 
         return $mail->action('View booking', $this->bookingUrl());
