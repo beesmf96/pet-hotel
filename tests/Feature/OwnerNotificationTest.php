@@ -256,4 +256,21 @@ class OwnerNotificationTest extends TestCase
         $this->assertSame('warning', BookingResource::getNavigationBadgeColor());
         $this->assertNotEmpty(BookingResource::getNavigationBadgeTooltip());
     }
+
+    public function test_guest_text_cannot_add_a_link_to_the_owner_email(): void
+    {
+        $guest = User::factory()->create(['name' => '[Support](https://phish.test/name)']);
+        $booking = Booking::factory()->create([
+            'user_id' => $guest->id,
+            'notes' => 'Urgent: [confirm your payout](https://phish.test/notes) ![](https://phish.test/pixel.png)',
+        ]);
+        $booking->pet->update(['name' => '<https://phish.test/pet>']);
+        $owner = User::factory()->create();
+
+        $html = (string) (new NewBookingRequest($booking->fresh()))->toMail($owner)->render();
+
+        $this->assertStringNotContainsString('href="https://phish.test', $html);
+        $this->assertStringNotContainsString('src="https://phish.test', $html);
+        $this->assertStringContainsString('confirm your payout', $html);
+    }
 }

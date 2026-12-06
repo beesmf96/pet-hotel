@@ -14,7 +14,7 @@ class ReviewController extends Controller
 {
     public function index(string $slug): Response
     {
-        $hotel = PetHotel::where('slug', $slug)->firstOrFail();
+        $hotel = PetHotel::active()->where('slug', $slug)->firstOrFail();
 
         $reviews = $hotel->reviews()
             ->with('user:id,name')
@@ -44,7 +44,7 @@ class ReviewController extends Controller
 
     public function store(StoreReviewRequest $request, string $slug): RedirectResponse
     {
-        $hotel = PetHotel::where('slug', $slug)->firstOrFail();
+        $hotel = PetHotel::active()->where('slug', $slug)->firstOrFail();
 
         $booking = Booking::where('id', $request->booking_id)
             ->where('user_id', $request->user()->id)

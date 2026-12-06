@@ -22,8 +22,12 @@ use Illuminate\Database\Seeder;
  */
 class PersonaSeeder extends Seeder
 {
+    use RefusesProduction;
+
     public function run(): void
     {
+        $this->refuseInProduction();
+
         $holiday = Carbon::create(Carbon::today()->year, 11, 1);
         if ($holiday->lt(Carbon::today())) {
             $holiday->addYear();

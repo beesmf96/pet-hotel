@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Support\PhotoUrl;
 use Database\Factories\PetHotelFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -37,6 +39,19 @@ class PetHotel extends Model
     protected $attributes = ['capacity' => 10];
 
     protected $casts = ['capacity' => 'integer'];
+
+    /**
+     * Hotels customers can see and book. An admin switches a hotel off with
+     * is_active; every customer route that takes a hotel goes through this,
+     * so a switched-off hotel cannot be reached by its slug either.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->where('is_active', true);
+    }
 
     /**
      * The raw `cover_photo` column is left untouched — Filament's FileUpload

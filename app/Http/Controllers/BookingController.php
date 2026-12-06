@@ -22,7 +22,7 @@ class BookingController extends Controller
 {
     public function create(Request $request, string $slug): Response
     {
-        $hotel = PetHotel::where('slug', $slug)->with(['pricing', 'policy'])->firstOrFail();
+        $hotel = PetHotel::active()->where('slug', $slug)->with(['pricing', 'policy'])->firstOrFail();
         $pets = auth()->user()->pets()->get(['id', 'name', 'species']);
 
         return Inertia::render('Bookings/BookingFormPage', [
@@ -35,7 +35,7 @@ class BookingController extends Controller
 
     public function store(StoreBookingRequest $request, string $slug): RedirectResponse
     {
-        $hotel = PetHotel::where('slug', $slug)->with('pricing')->firstOrFail();
+        $hotel = PetHotel::active()->where('slug', $slug)->with('pricing')->firstOrFail();
         $pet = $request->user()->pets()->findOrFail($request->pet_id);
 
         // No price for this pet type means the hotel has not said it takes it.

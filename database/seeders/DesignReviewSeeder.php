@@ -23,8 +23,12 @@ use Illuminate\Support\Str;
  */
 class DesignReviewSeeder extends Seeder
 {
+    use RefusesProduction;
+
     public function run(): void
     {
+        $this->refuseInProduction();
+
         $this->call(PersonaSeeder::class);
 
         $rahmans = PetHotel::where('slug', 'rahmans-paws-house')->sole();

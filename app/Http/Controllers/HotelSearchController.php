@@ -2,20 +2,43 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PetType;
 use App\Models\PetHotel;
 use App\Models\PetHotelPricing;
 use App\Support\Availability;
 use App\Support\Stay;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class HotelSearchController extends Controller
 {
+    /** Hotels have eight facility types; a filter naming more is junk. */
+    private const MAX_FACILITIES = 8;
+
     public function index(Request $request): Response
     {
+        // Every value below reaches a query. Typed and bounded here so a crafted
+        // URL gets a validation error, not a 500 or a query with fifty joins.
+        $request->validate([
+            'city' => ['nullable', 'string', 'max:100'],
+            'pet_type' => ['nullable', Rule::enum(PetType::class)],
+            'price_min' => ['nullable', 'numeric', 'min:0'],
+            'price_max' => ['nullable', 'numeric', 'min:0'],
+            'sort' => ['nullable', 'string', 'max:20'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
+            // An array from the filter checkboxes, or a comma list from a shared
+            // link.
+            'facilities' => is_array($request->facilities)
+                ? ['array', 'max:'.self::MAX_FACILITIES]
+                : ['nullable', 'string', 'max:200'],
+            'facilities.*' => ['string', 'max:50'],
+        ]);
+
         $query = PetHotel::query()
-            ->where('is_active', true)
+            ->active()
             ->with(['facilities'])
             ->withAvg('reviews', 'rating')
             ->addSelect([
@@ -45,6 +68,7 @@ class HotelSearchController extends Controller
             $facilities = is_array($request->facilities)
                 ? array_filter($request->facilities)
                 : array_filter(explode(',', $request->facilities));
+            $facilities = array_slice(array_unique($facilities), 0, self::MAX_FACILITIES);
             foreach ($facilities as $facility) {
                 $query->whereHas('facilities', fn ($q) => $q->where('type', $facility));
             }

@@ -144,6 +144,27 @@ class GoogleAuthTest extends TestCase
         $this->assertNull($existing->fresh()->google_id);
     }
 
+    public function test_unconfirmed_existing_account_is_not_adopted(): void
+    {
+        // Someone else may have signed up with this address and a password of
+        // their own, without ever proving they own the inbox. Linking would
+        // let that password and that session keep working.
+        $existing = User::factory()->unverified()->create([
+            'email' => 'unconfirmed@example.com',
+            'google_id' => null,
+        ]);
+
+        $googleUser = $this->mockSocialiteUser('owner-uid', 'unconfirmed@example.com', 'Real Owner');
+        $this->mockSocialiteDriver($googleUser);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/login')
+            ->assertSessionHas('status', fn (string $status) => str_contains($status, 'Forgot password'));
+
+        $this->assertGuest();
+        $this->assertNull($existing->fresh()->google_id);
+    }
+
     public function test_missing_email_verified_claim_is_treated_as_unverified(): void
     {
         $existing = User::factory()->create([

@@ -64,6 +64,12 @@ class Booking extends Model
         DB::transaction(function () {
             $hotel = PetHotel::whereKey($this->hotel_id)->lockForUpdate()->firstOrFail();
 
+            // Read the status afresh under the lock: this copy may have been
+            // loaded before the guest cancelled or another owner answered.
+            if (self::whereKey($this->id)->lockForUpdate()->value('status') !== 'pending') {
+                throw BookingDoesNotFit::noLongerPending();
+            }
+
             if (! Availability::fits($hotel, $this->check_in, $this->check_out)) {
                 throw BookingDoesNotFit::noRoom();
             }

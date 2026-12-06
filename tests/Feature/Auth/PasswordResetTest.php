@@ -152,6 +152,24 @@ class PasswordResetTest extends TestCase
         );
     }
 
+    public function test_reset_confirms_the_email_address(): void
+    {
+        // The reset link arrived in the inbox, which proves the address as
+        // well as a verification link would. It is also the way an unconfirmed
+        // account is claimed when Google sign-in refuses to adopt it.
+        $user = User::factory()->unverified()->create();
+        $token = Password::createToken($user);
+
+        $this->post('/reset-password', [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'new-password-1',
+            'password_confirmation' => 'new-password-1',
+        ])->assertRedirect('/login');
+
+        $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
     public function test_reset_password_fails_with_invalid_token(): void
     {
         $user = User::factory()->create();

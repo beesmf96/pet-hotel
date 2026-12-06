@@ -9,8 +9,12 @@ use Illuminate\Support\Facades\Hash;
 
 class HotelOwnerSeeder extends Seeder
 {
+    use RefusesProduction;
+
     public function run(): void
     {
+        $this->refuseInProduction();
+
         $owner = User::firstOrCreate(
             ['email' => 'owner@example.com'],
             [
