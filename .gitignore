@@ -4,8 +4,11 @@
 .claude/worktrees/
 .rtk/
 .env
-.env.backup
-.env.production
+# Every other .env.* (local, staging, testing, backups) holds real values.
+# Only the two tracked templates are let through.
+.env.*
+!.env.example
+!.env.docker
 # .env.docker is deliberately NOT ignored — it is a tracked template that docs-src/local-setup.md
 # tells you to copy to .env. Listing it here while it stayed tracked made it look
 # ignored, so a real secret added to it would have been committed silently.

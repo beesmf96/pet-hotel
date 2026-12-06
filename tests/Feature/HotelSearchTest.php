@@ -371,4 +371,34 @@ class HotelSearchTest extends TestCase
                 ->has('hotels.data', 0)
             );
     }
+
+    // ── Input checks ──────────────────────────────────────────────────────────
+
+    public function test_city_sent_as_an_array_is_refused_not_a_server_error(): void
+    {
+        $this->get('/hotels?city[]=x')->assertSessionHasErrors('city');
+    }
+
+    public function test_more_facilities_than_exist_are_refused(): void
+    {
+        $facilities = array_map(fn (int $i) => 'f'.$i, range(1, 50));
+
+        $this->get('/hotels?'.http_build_query(['facilities' => $facilities]))
+            ->assertSessionHasErrors('facilities');
+    }
+
+    public function test_unknown_pet_type_is_refused(): void
+    {
+        $this->get('/hotels?pet_type=dragon')->assertSessionHasErrors('pet_type');
+    }
+
+    public function test_coordinates_out_of_range_are_refused(): void
+    {
+        $this->get('/hotels?sort=distance&lat=91&lng=200')->assertSessionHasErrors(['lat', 'lng']);
+    }
+
+    public function test_facilities_as_a_comma_list_still_work(): void
+    {
+        $this->get('/hotels?facilities=grooming,webcam')->assertOk()->assertSessionHasNoErrors();
+    }
 }

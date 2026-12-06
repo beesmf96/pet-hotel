@@ -14,7 +14,7 @@ class HotelController extends Controller
     public function show(Request $request, string $slug): Response
     {
         $hotel = PetHotel::where('slug', $slug)
-            ->where('is_active', true)
+            ->active()
             ->with(['facilities', 'photos', 'policy', 'pricing'])
             ->firstOrFail();
 

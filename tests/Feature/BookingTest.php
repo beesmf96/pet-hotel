@@ -419,6 +419,27 @@ class BookingTest extends TestCase
         }
     }
 
+    public function test_confirm_is_refused_when_the_guest_cancelled_meanwhile(): void
+    {
+        Queue::fake();
+
+        $booking = Booking::factory()->create([
+            'check_in' => '2030-08-01',
+            'check_out' => '2030-08-04',
+            'status' => 'pending',
+        ]);
+        // The owner's copy still says pending; the guest has just cancelled.
+        Booking::whereKey($booking->id)->update(['status' => 'cancelled']);
+
+        try {
+            $booking->confirm();
+            $this->fail('Expected BookingDoesNotFit.');
+        } catch (BookingDoesNotFit) {
+            $this->assertSame('cancelled', $booking->fresh()->status);
+            Queue::assertNotPushed(SendBookingConfirmationNotification::class);
+        }
+    }
+
     public function test_confirm_is_refused_when_a_night_is_closed(): void
     {
         $hotel = PetHotel::factory()->create();
