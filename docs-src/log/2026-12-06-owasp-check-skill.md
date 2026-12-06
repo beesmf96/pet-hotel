@@ -2,7 +2,7 @@
 title: OWASP check skill
 description: A /owasp-check skill that audits the codebase against the OWASP Top 10:2025 and the OWASP Top 10 for LLM Applications 2026, asks before changing anything, and fixes approved findings test first.
 date: 2026-12-06
-pr: ~
+pr: 92
 plan: ~
 ---
 
