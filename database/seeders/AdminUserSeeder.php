@@ -8,8 +8,12 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminUserSeeder extends Seeder
 {
+    use RefusesProduction;
+
     public function run(): void
     {
+        $this->refuseInProduction();
+
         User::firstOrCreate(
             ['email' => 'admin@pethotel.test'],
             [

@@ -8,13 +8,15 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    use WithoutModelEvents, RefusesProduction;
 
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
+        $this->refuseInProduction();
+
         // User::factory(10)->create();
 
         User::factory()->create([

@@ -15,8 +15,12 @@ use RuntimeException;
  */
 class E2eSeeder extends Seeder
 {
+    use RefusesProduction;
+
     public function run(): void
     {
+        $this->refuseInProduction();
+
         // A guard, not a formality: a mistyped command once ran an e2e reset
         // against the dev database (docs-src/knowledge/zsh-does-not-split-unquoted-variables.md).
         if (! app()->environment('e2e')) {
