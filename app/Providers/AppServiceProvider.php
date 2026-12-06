@@ -6,20 +6,36 @@ use App\Support\Dates;
 use Filament\Tables\Table;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // The breach lookup fails open (a timeout lets the password through),
+        // so waiting the default 30 seconds only makes sign-up hang.
+        // extend(), not singleton(): ValidationServiceProvider is deferred and
+        // would replace a plain binding when it loads.
+        $this->app->extend(UncompromisedVerifier::class, fn ($verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 5));
     }
 
     public function boot(): void
     {
         Authenticate::redirectUsing(fn ($request) => '/login');
         RedirectIfAuthenticated::redirectUsing(fn ($request) => '/bookings');
+
+        // One rule for register, reset and change. In production it also
+        // refuses passwords from public breaches: only the first five hex
+        // digits of the password's SHA-1 leave the server (k-anonymity).
+        // Elsewhere it stays offline so tests never call out.
+        Password::defaults(fn () => $this->app->isProduction()
+            ? Password::min(8)->uncompromised()
+            : Password::min(8));
 
         Table::configureUsing(fn (Table $table) => $table->defaultDateDisplayFormat(Dates::SHORT));
 
