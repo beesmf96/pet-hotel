@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents, RefusesProduction;
+    use RefusesProduction, WithoutModelEvents;
 
     /**
      * Seed the application's database.
