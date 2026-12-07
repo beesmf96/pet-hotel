@@ -2,7 +2,7 @@
 title: Major test tooling updates (December)
 description: PHPUnit 13, Vitest 5, jsdom 31 and concurrently 10; no test or config change was needed.
 date: 2026-12-07
-pr: ~
+pr: 95
 plan: ~
 ---
 
