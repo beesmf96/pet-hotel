@@ -2,7 +2,7 @@
 title: Minor dependency updates (December)
 description: Patch and minor updates for PHP and JS packages after the OWASP check; majors stay for their own PR.
 date: 2026-12-07
-pr: ~
+pr: 94
 plan: ~
 ---
 
