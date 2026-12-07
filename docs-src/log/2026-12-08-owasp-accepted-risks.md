@@ -2,7 +2,7 @@
 title: OWASP accepted risks recorded
 description: The three risks accepted in the first OWASP check now sit in the checklist's Accepted risks table, so the next run does not report them again.
 date: 2026-12-08
-pr: ~
+pr: 96
 plan: ~
 ---
 
