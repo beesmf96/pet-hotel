@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -23,7 +24,7 @@ class HotelOwnerPanelProvider extends PanelProvider
         return $panel
             ->id('hotel-owner')
             ->path('owner')
-            ->login()
+            ->login(Login::class)
             ->colors([
                 // dry-keep: --color-teal in resources/css/tokens.css; PHP cannot read the CSS token.
                 'primary' => Color::hex('#0f766e'),
