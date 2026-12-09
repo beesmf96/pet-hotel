@@ -2,7 +2,7 @@
 title: Log lockouts and panel changes
 description: Rate-limit lockouts and every change made through the Filament panels now leave a log line; closes the two A09 gaps left by the first OWASP check.
 date: 2026-12-10
-pr: ~
+pr: 97
 plan: ~
 ---
 
