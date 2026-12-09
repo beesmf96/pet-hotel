@@ -2,6 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\Booking;
+use App\Models\HotelOwner;
+use App\Models\PetHotel;
+use App\Models\PetHotelFacility;
+use App\Models\PetHotelPhoto;
+use App\Models\PetHotelPolicy;
+use App\Models\PetHotelPricing;
+use App\Models\Review;
+use App\Observers\PanelAuditObserver;
 use App\Support\Dates;
 use Filament\Tables\Table;
 use Illuminate\Auth\Middleware\Authenticate;
@@ -36,6 +45,14 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => $this->app->isProduction()
             ? Password::min(8)->uncompromised()
             : Password::min(8));
+
+        // Changes made through either panel are logged (PanelAuditObserver).
+        // Owners' day-to-day calendar edits (HotelAvailability) are left out:
+        // a 30-night range would be 30 lines, and they are not a security event.
+        foreach ([PetHotel::class, PetHotelPricing::class, PetHotelPhoto::class, PetHotelPolicy::class,
+            PetHotelFacility::class, HotelOwner::class, Booking::class, Review::class] as $model) {
+            $model::observe(PanelAuditObserver::class);
+        }
 
         Table::configureUsing(fn (Table $table) => $table->defaultDateDisplayFormat(Dates::SHORT));
 
