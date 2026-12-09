@@ -344,4 +344,6 @@ comment at the line instead (see SKILL.md).
 
 | Item | Risk | Reason | Accepted |
 |---|---|---|---|
-| — | — | — | — |
+| A02 | CSP is report-only (`config/security.php`), so it logs violations but blocks nothing | Switching to enforce first needs the report log to show that no legitimate source is missing. Report again once the log has been reviewed and is clean | 2026-12-06 |
+| LLM08 | The public repo and docs name the Cloud dev URL | The site is reachable from the internet anyway, and the docs need the URL. Report again if the site starts holding real customer data or loses its login | 2026-12-06 |
+| A03 | `bun audit` shows moderate `minimatch` / `glob` advisories (4 as of 2026-12-07) | Dev only, through `eslint` and `@vue/test-utils`; they read only our own file patterns, and the fix needs majors those packages do not allow yet. Report again if one reaches `bun audit --prod`, turns high or critical, or a fix fits the allowed ranges | 2026-12-06 |
