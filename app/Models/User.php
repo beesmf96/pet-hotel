@@ -38,6 +38,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function ownedHotels(): BelongsToMany
     {
         return $this->belongsToMany(PetHotel::class, 'hotel_owner', 'user_id', 'hotel_id')
+            ->using(HotelOwner::class)
             ->withPivot('role')
             ->withTimestamps();
     }

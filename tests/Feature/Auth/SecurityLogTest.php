@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Filament\Pages\Auth\Login;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -56,6 +59,41 @@ class SecurityLogTest extends TestCase
         Log::shouldHaveReceived('notice')->withArgs(fn (string $message, array $context) => $message === 'auth.password_reset'
             && $context['user_id'] === $user->id
             && ! str_contains(json_encode($context), $token))->once();
+    }
+
+    public function test_lockout_on_a_throttled_route_is_logged(): void
+    {
+        Log::spy();
+        $user = User::factory()->create(['password' => 'right-password-1']);
+
+        foreach (range(1, 6) as $attempt) {
+            $response = $this->post('/login', ['email' => $user->email, 'password' => 'wrong-password-1']);
+        }
+
+        $response->assertTooManyRequests();
+        Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context) => $message === 'request.throttled'
+            && $context['path'] === 'login'
+            && $context['email'] === $user->email
+            && array_key_exists('ip', $context)
+            && ! str_contains(json_encode($context), 'wrong-password-1'))->once();
+    }
+
+    public function test_lockout_on_a_panel_sign_in_is_logged(): void
+    {
+        Log::spy();
+        Filament::setCurrentPanel('admin');
+        $admin = User::factory()->admin()->create(['password' => 'right-password-1']);
+
+        foreach (range(1, 6) as $attempt) {
+            Livewire::test(Login::class)
+                ->fillForm(['email' => $admin->email, 'password' => 'wrong-password-1'])
+                ->call('authenticate');
+        }
+
+        Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context) => $message === 'request.throttled'
+            && $context['panel'] === 'admin'
+            && $context['email'] === $admin->email
+            && ! str_contains(json_encode($context), 'wrong-password-1'))->once();
     }
 
     public function test_password_change_is_logged(): void

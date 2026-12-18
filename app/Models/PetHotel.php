@@ -101,6 +101,7 @@ class PetHotel extends Model
     public function owners(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'hotel_owner', 'hotel_id', 'user_id')
+            ->using(HotelOwner::class)
             ->withPivot('role')
             ->withTimestamps();
     }
