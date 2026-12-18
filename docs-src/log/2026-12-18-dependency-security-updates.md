@@ -2,7 +2,7 @@
 title: Dependency security updates (December)
 description: Patch and minor updates that clear the advisories composer audit started reporting after December 9.
 date: 2026-12-18
-pr: ~
+pr: 99
 plan: ~
 ---
 
