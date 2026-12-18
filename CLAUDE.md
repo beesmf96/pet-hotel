@@ -11,10 +11,10 @@ traps. For everything else — naming, structure, style — match the surroundin
 
 Laravel 13 · Vue 3 + Vite + Tailwind v4 (no `tailwind.config.js`) · Inertia 3 · Filament 5
 (two panels) · Sanctum cookie SPA + Google OAuth via Socialite · PostgreSQL in Docker, SQLite
-locally and in every test · Bun (never npm/pnpm) · Pint + ESLint/Prettier · PHPUnit 12 · Vitest 4.
+locally and in every test · Bun (never npm/pnpm) · Pint + ESLint/Prettier · PHPUnit · Vitest.
 
 No component library, no TypeScript, no Pinia/Vuex, no `routes/api.php`, no payments,
-no Blade views outside the Filament panels. Google is the only Socialite provider.
+no customer-facing Blade pages (Inertia renders through `app.blade.php`). Google is the only Socialite provider.
 
 ## Domain model
 
