@@ -2,7 +2,7 @@
 title: Remove old Laravel Cloud addresses
 description: Took the shut-down Laravel Cloud dev and prod addresses out of the repo and dropped the LLM08 accepted risk that covered them.
 date: 2026-12-20
-pr: ~
+pr: 100
 plan: ~
 ---
 
