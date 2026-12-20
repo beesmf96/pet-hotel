@@ -14,9 +14,9 @@ environment. For an existing environment, use it as a checklist.
 Everything below is set in the Cloud dashboard, not in the repository. No test
 or CI job can catch a mistake here, which is why this file exists.
 
-The current `dev` environment lives at
-`https://pet-hotel-dev-qvhqsv.laravel.cloud` and tracks the `dev` branch.
-Production should track `main`.
+No Cloud environment is running right now: the old `dev` environment was
+shut down in December 2026. When environments are set up again, `dev` should
+track the `dev` branch and production should track `main`.
 
 ---
 

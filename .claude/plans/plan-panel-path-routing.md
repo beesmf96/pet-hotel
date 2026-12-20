@@ -14,7 +14,7 @@ Both Filament panels are pinned to development hostnames — `AdminPanelProvider
 declares `->domain('admin.pet-hotel.local')->path('')` and
 `HotelOwnerPanelProvider` declares `->domain('owner.pet-hotel.local')->path('')`.
 Those hostnames only resolve through a local hosts-file entry, so on the
-deployed app at `https://pet-boarding-prod-rmqeju.laravel.cloud/` no route
+deployed app on its `*.laravel.cloud` URL no route
 matches either panel and every request 404s. The app is on a
 `laravel.cloud` subdomain with no custom domain, so `admin.` / `owner.`
 subdomains cannot be pointed anywhere — domain-based panels are not an option
